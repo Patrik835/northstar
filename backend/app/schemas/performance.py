@@ -18,9 +18,6 @@ class PortfolioHistoryPoint(BaseModel):
 class MonthlyContribution(BaseModel):
     month: date
     deposits_eur: Decimal
-    withdrawals_eur: Decimal
-    net_eur: Decimal
-    missing_fx_count: int
 
 
 class ReturnMetric(BaseModel):

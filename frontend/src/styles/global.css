@@ -459,7 +459,6 @@ input:focus, textarea:focus, select:focus { border-color: var(--accent); box-sha
 .monthly-contributions th:first-child { padding-left: 0; text-align: left; }
 .monthly-contributions thead th { position: sticky; top: 0; background: var(--surface); color: var(--muted); }
 .monthly-contributions tbody th { font-weight: 500; }
-.monthly-contributions th small { display: block; }
 .allocation-visual-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
 .allocation-visual-panel { min-height: 330px; }
 .source-donut-layout { display: grid; grid-template-columns: minmax(180px, .9fr) 1.1fr; align-items: center; gap: 1rem; margin-top: .7rem; }

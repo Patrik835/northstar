@@ -379,9 +379,6 @@ export type ReturnMetric = {
 export type MonthlyContribution = {
   month: string;
   deposits_eur: string;
-  withdrawals_eur: string;
-  net_eur: string;
-  missing_fx_count: number;
 };
 
 export type PortfolioPerformance = {

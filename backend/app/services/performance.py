@@ -127,35 +127,28 @@ def _monthly_contributions(
     transactions: list[TransactionRow], today: date
 ) -> list[MonthlyContribution]:
     deposits: dict[int, Decimal] = defaultdict(Decimal)
-    withdrawals: dict[int, Decimal] = defaultdict(Decimal)
-    missing_fx: dict[int, int] = defaultdict(int)
     latest_month = today.year * 12 + today.month - 1
     first_month = latest_month + 1
 
     for row in transactions:
         item = row.transaction
-        if item.transaction_type not in (TransactionType.DEPOSIT, TransactionType.WITHDRAWAL):
+        if (
+            item.transaction_type is not TransactionType.DEPOSIT
+            or item.currency.upper() != "EUR"
+            or item.value <= 0
+        ):
             continue
         flow_date = item.executed_at.date()
         if flow_date > today:
             continue
         month = flow_date.year * 12 + flow_date.month - 1
         first_month = min(first_month, month)
-        value = _flow_value(row)
-        if value is None:
-            missing_fx[month] += 1
-        elif item.transaction_type is TransactionType.DEPOSIT:
-            deposits[month] += value
-        else:
-            withdrawals[month] += value
+        deposits[month] += item.value
 
     return [
         MonthlyContribution(
             month=date(month // 12, month % 12 + 1, 1),
             deposits_eur=_round_money(deposits[month]),
-            withdrawals_eur=_round_money(withdrawals[month]),
-            net_eur=_round_money(deposits[month] - withdrawals[month]),
-            missing_fx_count=missing_fx[month],
         )
         for month in range(latest_month, first_month - 1, -1)
     ]
