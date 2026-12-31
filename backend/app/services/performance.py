@@ -2,7 +2,7 @@ import math
 import uuid
 from bisect import bisect_right
 from collections import defaultdict
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
 from decimal import ROUND_HALF_UP, Decimal
 from typing import Literal
 
@@ -14,6 +14,7 @@ from app.repositories.portfolio import (
     TransactionRow,
 )
 from app.schemas.performance import (
+    MonthlyContribution,
     PerformanceRange,
     PortfolioHistoryPoint,
     PortfolioPerformanceResponse,
@@ -120,6 +121,44 @@ def _xirr(cash_flows: list[tuple[date, Decimal]]) -> Decimal | None:
 def _flow_value(row: TransactionRow) -> Decimal | None:
     value = row.transaction.value_eur
     return abs(value) if value is not None else None
+
+
+def _monthly_contributions(
+    transactions: list[TransactionRow], today: date
+) -> list[MonthlyContribution]:
+    deposits: dict[int, Decimal] = defaultdict(Decimal)
+    withdrawals: dict[int, Decimal] = defaultdict(Decimal)
+    missing_fx: dict[int, int] = defaultdict(int)
+    latest_month = today.year * 12 + today.month - 1
+    first_month = latest_month + 1
+
+    for row in transactions:
+        item = row.transaction
+        if item.transaction_type not in (TransactionType.DEPOSIT, TransactionType.WITHDRAWAL):
+            continue
+        flow_date = item.executed_at.date()
+        if flow_date > today:
+            continue
+        month = flow_date.year * 12 + flow_date.month - 1
+        first_month = min(first_month, month)
+        value = _flow_value(row)
+        if value is None:
+            missing_fx[month] += 1
+        elif item.transaction_type is TransactionType.DEPOSIT:
+            deposits[month] += value
+        else:
+            withdrawals[month] += value
+
+    return [
+        MonthlyContribution(
+            month=date(month // 12, month % 12 + 1, 1),
+            deposits_eur=_round_money(deposits[month]),
+            withdrawals_eur=_round_money(withdrawals[month]),
+            net_eur=_round_money(deposits[month] - withdrawals[month]),
+            missing_fx_count=missing_fx[month],
+        )
+        for month in range(latest_month, first_month - 1, -1)
+    ]
 
 
 def _sample_history_points(
@@ -329,6 +368,9 @@ class PerformanceService:
     ) -> PortfolioPerformanceResponse:
         snapshots = await self.repository.snapshot_rows(user_id)
         transactions = await self.repository.transaction_rows(user_id)
+        monthly_contributions = _monthly_contributions(
+            transactions, datetime.now(timezone.utc).date()
+        )
         if not snapshots:
             unavailable = ReturnMetric(
                 percentage=None,
@@ -340,6 +382,7 @@ class PerformanceService:
                 start_date=None,
                 end_date=None,
                 points=[],
+                monthly_contributions=monthly_contributions,
                 money_weighted_return=unavailable,
                 time_weighted_return=unavailable,
                 attribution=ReturnAttribution(
@@ -557,6 +600,7 @@ class PerformanceService:
             sampling=sampling,
             history_method=history_method,
             points=chart_points,
+            monthly_contributions=monthly_contributions,
             money_weighted_return=ReturnMetric(
                 percentage=xirr_value,
                 status=status if xirr_value is not None else "unavailable",

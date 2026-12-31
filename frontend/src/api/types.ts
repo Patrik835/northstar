@@ -376,6 +376,14 @@ export type ReturnMetric = {
   message: string | null;
 };
 
+export type MonthlyContribution = {
+  month: string;
+  deposits_eur: string;
+  withdrawals_eur: string;
+  net_eur: string;
+  missing_fx_count: number;
+};
+
 export type PortfolioPerformance = {
   range: "1w" | "1m" | "3m" | "6m" | "ytd" | "1y" | "5y" | "all";
   currency: "EUR";
@@ -384,6 +392,7 @@ export type PortfolioPerformance = {
   sampling: "daily" | "weekly_average" | "monthly_average" | "adaptive_average";
   history_method: "observed" | "reconstructed";
   points: PortfolioHistoryPoint[];
+  monthly_contributions: MonthlyContribution[];
   money_weighted_return: ReturnMetric;
   time_weighted_return: ReturnMetric;
   attribution: {

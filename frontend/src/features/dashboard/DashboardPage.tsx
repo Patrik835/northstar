@@ -18,6 +18,7 @@ import { brokerNameFromValue } from "../../domain/brokers";
 import { formatEur } from "../../lib/format";
 import { Link } from "../../routing/Router";
 import { GettingStarted } from "./GettingStarted";
+import { MonthlyContributions } from "./MonthlyContributions";
 import { OverviewMetrics, TopMovers } from "./OverviewMetrics";
 
 const assetLabels: Record<string, string> = {
@@ -304,6 +305,14 @@ export function DashboardPage() {
     ), [summary],
   );
   const isEmpty = summary !== null && summary.positions_count === 0 && summary.by_source.length === 0;
+  const contributions = performance?.monthly_contributions ?? [];
+  const monthlyContributions = (
+    <MonthlyContributions
+      months={contributions}
+      loading={performanceLoading && !performance}
+      failed={Boolean(performanceError) && !performance}
+    />
+  );
   const showUpdates = Boolean(features?.news || content?.alerts.length);
   if (isEmpty) {
     return (
@@ -312,6 +321,7 @@ export function DashboardPage() {
           <div><p className="eyebrow">Welcome</p><h1>Your financial picture</h1></div>
         </header>
         <GettingStarted />
+        {contributions.length > 0 && monthlyContributions}
       </>
     );
   }
@@ -384,6 +394,8 @@ export function DashboardPage() {
           </>
         )}
       </section>
+
+      {monthlyContributions}
 
       <section className="allocation-visual-grid">
         <article className="panel allocation-visual-panel">

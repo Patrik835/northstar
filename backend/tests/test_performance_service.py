@@ -87,6 +87,37 @@ def transaction(
     )
 
 
+@pytest.mark.asyncio
+async def test_monthly_contributions_use_imported_cash_flows_without_snapshots() -> None:
+    first, second = uuid.uuid4(), uuid.uuid4()
+    december = datetime(2024, 12, 31, 23, 59, tzinfo=timezone.utc)
+    february = datetime(2025, 2, 1, tzinfo=timezone.utc)
+    missing_fx = transaction(second, TransactionType.DEPOSIT, "40", february)
+    missing_fx.transaction.value_eur = None
+    transactions = [
+        transaction(first, TransactionType.DEPOSIT, "100.25", december),
+        transaction(second, TransactionType.DEPOSIT, "50", december),
+        transaction(first, TransactionType.WITHDRAWAL, "-20", december),
+        transaction(first, TransactionType.WITHDRAWAL, "-5", february),
+        transaction(first, TransactionType.BUY, "75", february),
+        transaction(first, TransactionType.DIVIDEND, "10", february),
+        missing_fx,
+    ]
+    service = PerformanceService(PerformanceRepository([], transactions))
+
+    result = await service.portfolio(uuid.uuid4(), "1w")
+
+    assert result.points == []
+    feb, jan, dec = result.monthly_contributions[-3:]
+    assert [row.month for row in (feb, jan, dec)] == [
+        date(2025, 2, 1), date(2025, 1, 1), date(2024, 12, 1)
+    ]
+    assert (dec.deposits_eur, dec.withdrawals_eur, dec.net_eur) == (
+        Decimal("150.25"), Decimal("20.00"), Decimal("130.25")
+    )
+    assert (jan.net_eur, feb.net_eur, feb.missing_fx_count) == (0, Decimal("-5.00"), 1)
+
+
 def test_one_year_history_is_sampled_to_52_averaged_points() -> None:
     points = [
         PortfolioHistoryPoint(

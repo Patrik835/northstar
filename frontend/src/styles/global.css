@@ -451,6 +451,15 @@ input:focus, textarea:focus, select:focus { border-color: var(--accent); box-sha
 .history-chart-meta { display: flex; justify-content: space-between; gap: 1rem; padding: .3rem .2rem 0 4.4rem; color: var(--muted-2); font-size: .65rem; }
 .history-loading { min-height: 285px; display: grid; place-items: center; color: var(--muted); }
 .history-message { margin: 1rem 0 0; }
+.monthly-contributions { margin-bottom: 1rem; }
+.monthly-contributions p { margin: .4rem 0 .75rem; }
+.monthly-contributions-scroll { max-height: 16rem; overflow: auto; }
+.monthly-contributions table { width: 100%; border-spacing: 0; font-size: .78rem; font-variant-numeric: tabular-nums; }
+.monthly-contributions :is(th, td) { padding: .55rem .35rem; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+.monthly-contributions th:first-child { padding-left: 0; text-align: left; }
+.monthly-contributions thead th { position: sticky; top: 0; background: var(--surface); color: var(--muted); }
+.monthly-contributions tbody th { font-weight: 500; }
+.monthly-contributions th small { display: block; }
 .allocation-visual-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
 .allocation-visual-panel { min-height: 330px; }
 .source-donut-layout { display: grid; grid-template-columns: minmax(180px, .9fr) 1.1fr; align-items: center; gap: 1rem; margin-top: .7rem; }

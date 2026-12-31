@@ -15,6 +15,14 @@ class PortfolioHistoryPoint(BaseModel):
     invested_value_eur: Decimal
 
 
+class MonthlyContribution(BaseModel):
+    month: date
+    deposits_eur: Decimal
+    withdrawals_eur: Decimal
+    net_eur: Decimal
+    missing_fx_count: int
+
+
 class ReturnMetric(BaseModel):
     percentage: Decimal | None
     status: Literal["available", "partial", "unavailable"]
@@ -46,6 +54,7 @@ class PortfolioPerformanceResponse(BaseModel):
     ] = "daily"
     history_method: Literal["observed", "reconstructed"] = "observed"
     points: list[PortfolioHistoryPoint]
+    monthly_contributions: list[MonthlyContribution] = Field(default_factory=list)
     money_weighted_return: ReturnMetric
     time_weighted_return: ReturnMetric
     attribution: ReturnAttribution
